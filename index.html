@@ -81,7 +81,6 @@
     font-size: 12px;
     color: var(--primary);
     font-weight: bold;
-    letter-spacing: 0.05em;
   }
   .tags-right {
     display: flex;
@@ -121,7 +120,6 @@
     background: rgba(34, 197, 94, 0.2);
     color: var(--success);
   }
-
   .prompt-box {
     background: rgba(167, 139, 250, 0.12);
     border-left: 4px solid var(--accent);
@@ -142,7 +140,6 @@
     line-height: 1.4;
     color: #f3e8ff;
   }
-
   .situation-box {
     margin-bottom: 12px;
     padding: 10px 12px;
@@ -169,7 +166,6 @@
     font-size: 13px;
     font-weight: normal;
   }
-
   .en-box {
     background: #0f172a;
     border-radius: 12px;
@@ -209,7 +205,6 @@
     padding: 4px 10px;
     border-radius: 6px;
   }
-
   .recognized-box {
     margin-top: 12px;
     padding: 12px;
@@ -230,27 +225,30 @@
   .controls {
     display: grid;
     grid-template-columns: 1fr 1.4fr;
-    gap: 12px;
+    gap: 10px;
     margin-top: 14px;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  .controls.cleared-grid {
+    grid-template-columns: 1fr 1fr 1.2fr;
   }
   button.action-btn {
     border: none;
     border-radius: 14px;
-    padding: 16px 12px;
-    font-size: 15px;
+    padding: 15px 8px;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    transition: transform 0.1s;
+    gap: 4px;
   }
   button.action-btn:active { transform: scale(0.97); }
   .btn-listen { background: #334155; color: #f3e8ff; border: 1px solid rgba(167, 139, 250, 0.4); }
   .btn-speak { background: var(--primary); color: #0f172a; }
-  .btn-speak.listening { background: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
+  .btn-retry { background: #334155; color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.4); }
+  .btn-speak.listening, .btn-retry.listening { background: var(--danger); color: #fff; }
   .btn-next { background: var(--success); color: #0f172a; }
   .sub-controls {
     display: flex;
@@ -269,17 +267,22 @@
     padding: 4px;
     cursor: pointer;
   }
-  .sub-controls button.reset-btn {
-    color: #fca5a5;
-  }
-  @keyframes pulse {
-    0% { opacity: 1; }
-    50% { opacity: 0.7; }
-    100% { opacity: 1; }
+  .sub-controls button.reset-btn { color: #fca5a5; }
+  #errBanner {
+    display: none;
+    background: #7f1d1d;
+    color: #fecaca;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 10px;
+    word-break: break-all;
   }
 </style>
 </head>
 <body>
+
+<div id="errBanner"></div>
 
 <header>
   <div>🔥 連続 <span id="streak">0</span>日</div>
@@ -329,20 +332,27 @@
 
   <div>
     <div class="controls" id="controls">
-      <button class="action-btn btn-listen" onclick="speakPrompt()">🔊 相手の声を聞く</button>
-      <button class="action-btn btn-speak" id="speakBtn" onclick="startListening()">🎤 返答する</button>
+      <button class="action-btn btn-listen" id="listenPromptBtn" type="button">🔊 相手の声を聞く</button>
+      <button class="action-btn btn-speak" id="speakBtn" type="button">🎤 返答する</button>
     </div>
     <div class="sub-controls">
-      <button id="speedBtn">速度: 1.0x</button>
-      <button id="resetStrictBtn" class="reset-btn">判定を甘めにリセット</button>
-      <button id="skipBtn">スキップ →</button>
+      <button id="speedBtn" type="button">速度: 1.0x</button>
+      <button id="resetStrictBtn" class="reset-btn" type="button">判定を甘めにリセット</button>
+      <button id="skipBtn" type="button">スキップ →</button>
     </div>
   </div>
 </div>
 
 <script>
+window.onerror = function(msg, url, line) {
+  var b = document.getElementById("errBanner");
+  if (b) {
+    b.style.display = "block";
+    b.textContent = "Error: " + msg + " (Line " + line + ")";
+  }
+};
+
 const PHRASES = [
-  // --- オンライン会議・仕事（25フレーズ） ---
   { id: 1, cat: "会議・確認", prompt: "We will change the schedule from next week.", sit: "1点だけ確認したい時", en: "Let me clarify one thing.", kw: ["clarify", "one", "thing"] },
   { id: 2, cat: "会議・確認", prompt: "The current process takes too many steps.", sit: "相手の意図を言い換えて確認する時（もっと時間が必要ということ？）", en: "So, what you mean is we need more time. Right?", kw: ["mean", "need", "more", "time"] },
   { id: 3, cat: "会議・確認", prompt: "There is a small bug in the new module.", sit: "その部分をもう少し詳しく説明してほしい時", en: "Could you explain that part a bit more?", kw: ["explain", "part", "more"] },
@@ -368,8 +378,6 @@ const PHRASES = [
   { id: 23, cat: "会議・締め", prompt: "Where can I find the link to the file?", sit: "チャットで詳細を送ると伝える時", en: "I will send the details in the chat.", kw: ["send", "details", "chat"] },
   { id: 24, cat: "会議・締め", prompt: "I just explained the whole workflow.", sit: "ここまでで何か質問があるか聞く時", en: "Do you have any questions so far?", kw: ["any", "questions"] },
   { id: 25, cat: "会議・締め", prompt: "That's all from my side. Thank you.", sit: "今日はお時間いただきありがとうございましたと締める時", en: "Thank you for your time today.", kw: ["thank", "time", "today"] },
-
-  // --- 日常会話・短文ブロック（25フレーズ） ---
   { id: 26, cat: "日常・好み", prompt: "Which do you prefer, cheap hotels or nice hotels?", sit: "安いホテル派（清潔で安全なら十分）と短文で言う時", en: "I prefer cheap hotels. Clean and safe is enough.", kw: ["prefer", "cheap", "hotels", "enough"] },
   { id: 27, cat: "日常・好み", prompt: "What kind of hotel do you usually book?", sit: "良いホテル派（大きなベッドが重要）と短文で言う時", en: "I prefer nice hotels. A big bed is important.", kw: ["prefer", "nice", "hotels", "bed"] },
   { id: 28, cat: "日常・好み", prompt: "Do you often eat out at restaurants?", sit: "自炊が好き（健康的で安い）と伝える時", en: "I like cooking at home. It is healthy and cheap.", kw: ["cooking", "home", "healthy"] },
@@ -397,26 +405,28 @@ const PHRASES = [
   { id: 50, cat: "日常・会話術", prompt: "I have to go now. See you next time!", sit: "お話しできてよかったです、良い一日をと挨拶する時", en: "It was nice talking to you. Have a great day.", kw: ["nice", "talking", "great", "day"] }
 ];
 
-const STATE_KEY = "daily_english_50_v1";
-let saved = JSON.parse(localStorage.getItem(STATE_KEY)) || {};
-let state = {
-  mastered: saved.mastered || [],   // 1回以上クリアしたID（次回から厳しめ判定になる）
-  scores: saved.scores || {},
-  streak: saved.streak || 0,
-  lastDate: saved.lastDate || null
-};
+const STATE_KEY = "daily_english_50_v2";
+let state = { mastered: [], scores: {}, streak: 0, lastDate: null };
+try {
+  const raw = localStorage.getItem(STATE_KEY) || localStorage.getItem("daily_english_50_v1");
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.mastered)) state.mastered = parsed.mastered;
+    if (parsed.scores && typeof parsed.scores === "object") state.scores = parsed.scores;
+    if (typeof parsed.streak === "number") state.streak = parsed.streak;
+    if (parsed.lastDate) state.lastDate = parsed.lastDate;
+  }
+} catch (e) {}
 
 let sessionQueue = [];
 let currentIndex = 0;
 let isClearedCurrent = false;
 let speechRate = 1.0;
-
 let isEnHidden = true;
 let isSitHidden = true;
 
-// 短縮形を正規化して公平に比較するヘルパー
 function normalizeText(str) {
-  return str.toLowerCase()
+  return String(str).toLowerCase()
     .replace(/i'm/g, "i am")
     .replace(/it's/g, "it is")
     .replace(/that's/g, "that is")
@@ -428,13 +438,11 @@ function normalizeText(str) {
     .trim();
 }
 
-// 全文の単語一致率＆語順類似度を計算（厳しめモード用）
 function calcStrictAccuracy(targetEn, spokenText) {
   const targetWords = normalizeText(targetEn).split(/\s+/).filter(Boolean);
   const spokenWords = normalizeText(spokenText).split(/\s+/).filter(Boolean);
   if (targetWords.length === 0) return 0;
 
-  // LCS（最長共通部分列）で語順と単語の一致数をカウント
   const m = targetWords.length;
   const n = spokenWords.length;
   const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
@@ -448,9 +456,7 @@ function calcStrictAccuracy(targetEn, spokenText) {
       }
     }
   }
-
-  const matchedCount = dp[m][n];
-  return Math.round((matchedCount / m) * 100);
+  return Math.round((dp[m][n] / m) * 100);
 }
 
 function pickWeightedPhrases(count, excludeIds = []) {
@@ -459,7 +465,7 @@ function pickWeightedPhrases(count, excludeIds = []) {
 
   for (let i = 0; i < count && candidates.length > 0; i++) {
     const weights = candidates.map(p => {
-      const s = state.scores[p.id] !== undefined ? state.scores[p.id] : 0;
+      const s = typeof state.scores[p.id] === "number" ? state.scores[p.id] : 0;
       return Math.pow(105 - s, 2);
     });
 
@@ -474,7 +480,6 @@ function pickWeightedPhrases(count, excludeIds = []) {
         break;
       }
     }
-
     picked.push(candidates[selectedIdx]);
     candidates.splice(selectedIdx, 1);
   }
@@ -492,7 +497,7 @@ function updateStatsUI() {
   document.getElementById("streak").textContent = state.streak;
   document.getElementById("strictCount").textContent = state.mastered.length;
   
-  const scoreValues = Object.values(state.scores);
+  const scoreValues = Object.values(state.scores).filter(v => typeof v === "number");
   const avg = scoreValues.length > 0
     ? Math.round(scoreValues.reduce((a, b) => a + b, 0) / PHRASES.length)
     : 0;
@@ -506,7 +511,8 @@ function updateStatsUI() {
 
 function updateVisibilityUI() {
   const item = sessionQueue[currentIndex];
-  
+  if (!item) return;
+
   const sitBox = document.getElementById("situationBox");
   const sitEl = document.getElementById("situation");
   if (isSitHidden) {
@@ -535,19 +541,10 @@ function updateVisibilityUI() {
   }
 }
 
-function renderCard() {
-  isClearedCurrent = false;
-  isEnHidden = true;
-  isSitHidden = true;
-
+function updateBadges() {
   const item = sessionQueue[currentIndex];
-  const card = document.getElementById("card");
-  card.classList.remove("cleared");
-  
-  document.getElementById("category").textContent = `Q${currentIndex + 1}/3 ・ ${item.cat}`;
-  document.getElementById("promptText").textContent = item.prompt;
+  if (!item) return;
 
-  // 厳しさレベル表示（1回クリア済なら「🔥 厳しめ」、未クリアなら「🌱 甘め」）
   const isStrict = state.mastered.includes(item.id);
   const modeTag = document.getElementById("modeTag");
   if (isStrict) {
@@ -564,19 +561,35 @@ function renderCard() {
     scoreTag.textContent = "🆕 未挑戦";
     scoreTag.className = "score-tag";
   } else if (prevScore < 85 && isStrict) {
-    scoreTag.textContent = `⚠️ 前回: ${prevScore}%`;
+    scoreTag.textContent = `⚠️ スコア: ${prevScore}%`;
     scoreTag.className = "score-tag weak";
   } else if (prevScore < 75) {
     scoreTag.textContent = `⚠️ 苦手 (${prevScore}%)`;
     scoreTag.className = "score-tag weak";
   } else if (prevScore < 100) {
-    scoreTag.textContent = `前回: ${prevScore}%`;
+    scoreTag.textContent = `スコア: ${prevScore}%`;
     scoreTag.className = "score-tag";
   } else {
     scoreTag.textContent = `✨ 100%`;
     scoreTag.className = "score-tag perfect";
   }
+}
 
+function renderCard() {
+  isClearedCurrent = false;
+  isEnHidden = true;
+  isSitHidden = true;
+
+  const item = sessionQueue[currentIndex];
+  if (!item) return;
+
+  const card = document.getElementById("card");
+  card.classList.remove("cleared");
+  
+  document.getElementById("category").textContent = `Q${currentIndex + 1}/3 ・ ${item.cat}`;
+  document.getElementById("promptText").textContent = item.prompt;
+
+  updateBadges();
   updateVisibilityUI();
   
   document.getElementById("recText").textContent = "（相手の言葉に短文で返してみてください）";
@@ -589,22 +602,31 @@ function renderCard() {
 function renderControls(cleared) {
   const controls = document.getElementById("controls");
   if (!cleared) {
+    controls.className = "controls";
     controls.innerHTML = `
-      <button class="action-btn btn-listen" onclick="speakPrompt()">🔊 相手の声を聞く</button>
-      <button class="action-btn btn-speak" id="speakBtn" onclick="startListening()">🎤 返答する</button>
+      <button class="action-btn btn-listen" id="listenPromptBtn" type="button">🔊 相手の声を聞く</button>
+      <button class="action-btn btn-speak" id="speakBtn" type="button">🎤 返答する</button>
     `;
+    document.getElementById("listenPromptBtn").onclick = speakPrompt;
+    document.getElementById("speakBtn").onclick = startListening;
   } else {
     const isLast = currentIndex === 2;
+    controls.className = "controls cleared-grid";
     controls.innerHTML = `
-      <button class="action-btn btn-listen" onclick="speakAnswer()">🔊 お手本を聞く</button>
-      <button class="action-btn btn-next" onclick="nextQuestion()">
-        ${isLast ? "🎉 今日の3問完了！" : "次へ進む →"}
+      <button class="action-btn btn-listen" id="listenAnsBtn" type="button">🔊 お手本</button>
+      <button class="action-btn btn-retry" id="speakBtn" type="button">🎤 再挑戦</button>
+      <button class="action-btn btn-next" id="nextBtn" type="button">
+        ${isLast ? "🎉 完了！" : "次へ →"}
       </button>
     `;
+    document.getElementById("listenAnsBtn").onclick = speakAnswer;
+    document.getElementById("speakBtn").onclick = startListening;
+    document.getElementById("nextBtn").onclick = nextQuestion;
   }
 }
 
 function speakPrompt() {
+  if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
   const item = sessionQueue[currentIndex];
   const uttr = new SpeechSynthesisUtterance(item.prompt);
@@ -614,6 +636,7 @@ function speakPrompt() {
 }
 
 function speakAnswer() {
+  if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
   const item = sessionQueue[currentIndex];
   const uttr = new SpeechSynthesisUtterance(item.en);
@@ -638,8 +661,10 @@ function startListening() {
   const recText = document.getElementById("recText");
   const statusMsg = document.getElementById("statusMsg");
 
-  speakBtn.classList.add("listening");
-  speakBtn.textContent = "👂 聞き取り中...";
+  if (speakBtn) {
+    speakBtn.classList.add("listening");
+    speakBtn.textContent = "👂 聞き取り中...";
+  }
   statusMsg.textContent = "";
 
   recognition.onresult = (event) => {
@@ -655,21 +680,23 @@ function startListening() {
   };
 
   recognition.onerror = () => {
-    speakBtn.classList.remove("listening");
-    speakBtn.textContent = "🎤 返答する";
+    resetSpeakBtnLabel();
     statusMsg.style.color = "var(--warn)";
     statusMsg.textContent = "うまく聞き取れませんでした。もう一度どうぞ！";
   };
 
   recognition.onend = () => {
-    if (!isClearedCurrent && document.getElementById("speakBtn")) {
-      const btn = document.getElementById("speakBtn");
-      btn.classList.remove("listening");
-      btn.textContent = "🎤 返答する";
-    }
+    resetSpeakBtnLabel();
   };
 
   recognition.start();
+}
+
+function resetSpeakBtnLabel() {
+  const btn = document.getElementById("speakBtn");
+  if (!btn) return;
+  btn.classList.remove("listening");
+  btn.textContent = isClearedCurrent ? "🎤 再挑戦" : "🎤 返答する";
 }
 
 function evaluateSpeech(transcript) {
@@ -681,11 +708,9 @@ function evaluateSpeech(transcript) {
   let threshold = 75;
 
   if (isStrict) {
-    // 厳しめ判定（全文の単語＆語順の一致率 85%以上）
     pct = calcStrictAccuracy(item.en, transcript);
     threshold = 85;
   } else {
-    // 甘め判定（重要キーワードの 75%以上）
     const clean = normalizeText(transcript);
     const words = clean.split(/\s+/);
     let matched = 0;
@@ -711,20 +736,20 @@ function evaluateSpeech(transcript) {
     if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
 
     if (!isStrict) {
-      // 初回クリア -> 次回から「厳しめ判定」へ昇格
       state.mastered.push(item.id);
-      // 昇格直後は次回優先復習されるようスコアを70点として記録
       state.scores[item.id] = 70;
-      statusMsg.textContent = `✅ Clear!（一致度 ${pct}%）次回から「🔥厳しめ」に昇格！`;
+      statusMsg.textContent = `✅ Clear!（一致度 ${pct}%）次は「🔥厳しめ」で再挑戦も可！`;
     } else {
       statusMsg.textContent = `🎉 厳格モード Clear!（全文一致度 ${pct}%）`;
     }
 
     saveState();
+    updateBadges();
     updateStatsUI();
     renderControls(true);
   } else {
     saveState();
+    updateBadges();
     updateStatsUI();
     statusMsg.style.color = "var(--warn)";
     statusMsg.textContent = `惜しい！（一致度 ${pct}% / 合格 ${threshold}%）もう一度！`;
@@ -761,15 +786,20 @@ function completeDailyGoal() {
         連続記録: <strong>${state.streak}日</strong><br>
         厳格モード昇格済: <strong>${state.mastered.length} / 50</strong>
       </p>
-      <button class="action-btn btn-next" style="width:100%; margin-top:20px;" onclick="initSession(); speakPrompt();">
+      <button class="action-btn btn-next" id="restartBtn" style="width:100%; margin-top:20px;" type="button">
         おかわり（苦手優先で次の3問）
       </button>
     </div>
   `;
+  document.getElementById("restartBtn").onclick = () => {
+    location.reload();
+  };
 }
 
 function saveState() {
-  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch (e) {}
 }
 
 document.getElementById("situationBox").onclick = () => {
@@ -793,9 +823,8 @@ document.getElementById("speedBtn").onclick = (e) => {
   e.target.textContent = `速度: ${speechRate.toFixed(1)}x`;
 };
 
-// 厳しめ判定を甘め（初期状態）にリセットするボタン
 document.getElementById("resetStrictBtn").onclick = () => {
-  if (confirm("全フレーズの厳しさレベルとスコアをリセットして「🌱 甘め」に戻しますか？（連続日数は維持されます）")) {
+  if (confirm("全フレーズの厳しさレベルとスコアをリセットして「🌱 甘め」に戻しますか？")) {
     state.mastered = [];
     state.scores = {};
     saveState();
