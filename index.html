@@ -12,6 +12,7 @@
     --text: #f8fafc;
     --muted: #94a3b8;
     --primary: #38bdf8;
+    --accent: #a78bfa;
     --success: #22c55e;
     --warn: #f59e0b;
     --danger: #ef4444;
@@ -45,7 +46,7 @@
     display: flex;
     gap: 8px;
     justify-content: center;
-    margin: 16px 0;
+    margin: 14px 0;
   }
   .dot {
     width: 36px;
@@ -59,7 +60,7 @@
   .card {
     background: var(--card);
     border-radius: 16px;
-    padding: 20px;
+    padding: 18px;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -73,12 +74,35 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 10px;
+    gap: 6px;
   }
   .category {
     font-size: 12px;
     color: var(--primary);
     font-weight: bold;
     letter-spacing: 0.05em;
+  }
+  .tags-right {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .mode-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: bold;
+  }
+  .mode-tag.easy {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .mode-tag.strict {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
   }
   .score-tag {
     font-size: 11px;
@@ -97,46 +121,72 @@
     background: rgba(34, 197, 94, 0.2);
     color: var(--success);
   }
-  .situation-box {
-    margin: 12px 0 16px;
+
+  .prompt-box {
+    background: rgba(167, 139, 250, 0.12);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
     padding: 12px 14px;
-    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .prompt-label {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: bold;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .prompt-text {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #f3e8ff;
+  }
+
+  .situation-box {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px dashed #475569;
     cursor: pointer;
-    min-height: 52px;
+    min-height: 44px;
     display: flex;
     align-items: center;
-    transition: background 0.2s, border-color 0.2s;
   }
   .situation-box.revealed {
     background: rgba(56, 189, 248, 0.08);
     border: 1px solid rgba(56, 189, 248, 0.3);
   }
   .situation {
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.4;
     font-weight: 600;
     color: var(--text);
   }
   .situation.masked {
     color: var(--muted);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: normal;
   }
+
   .en-box {
     background: #0f172a;
     border-radius: 12px;
-    padding: 16px;
-    min-height: 96px;
+    padding: 14px;
+    min-height: 86px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    position: relative;
     cursor: pointer;
   }
+  .en-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
   .en-text {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: bold;
     line-height: 1.4;
     color: #fff;
@@ -146,22 +196,26 @@
     filter: blur(8px);
     user-select: none;
   }
+  .en-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
   .toggle-hint {
-    margin-top: 10px;
     background: none;
     border: 1px solid #475569;
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11px;
     padding: 4px 10px;
     border-radius: 6px;
-    align-self: flex-start;
   }
+
   .recognized-box {
-    margin-top: 16px;
+    margin-top: 12px;
     padding: 12px;
     border-radius: 10px;
     background: rgba(255,255,255,0.05);
-    min-height: 64px;
+    min-height: 60px;
     font-size: 15px;
   }
   .rec-label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
@@ -169,40 +223,41 @@
   .status-msg {
     text-align: center;
     font-weight: bold;
-    font-size: 16px;
-    min-height: 24px;
-    margin-top: 10px;
+    font-size: 14px;
+    min-height: 22px;
+    margin-top: 8px;
   }
   .controls {
     display: grid;
     grid-template-columns: 1fr 1.4fr;
     gap: 12px;
-    margin-top: 16px;
+    margin-top: 14px;
     padding-bottom: env(safe-area-inset-bottom);
   }
   button.action-btn {
     border: none;
     border-radius: 14px;
-    padding: 18px 12px;
-    font-size: 16px;
+    padding: 16px 12px;
+    font-size: 15px;
     font-weight: bold;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    transition: transform 0.1s, opacity 0.2s;
+    gap: 6px;
+    transition: transform 0.1s;
   }
   button.action-btn:active { transform: scale(0.97); }
-  .btn-listen { background: #334155; color: #fff; }
+  .btn-listen { background: #334155; color: #f3e8ff; border: 1px solid rgba(167, 139, 250, 0.4); }
   .btn-speak { background: var(--primary); color: #0f172a; }
   .btn-speak.listening { background: var(--danger); color: #fff; animation: pulse 1.2s infinite; }
-  .btn-next { background: var(--success); color: #0f172a; grid-column: span 2; }
+  .btn-next { background: var(--success); color: #0f172a; }
   .sub-controls {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     margin-top: 10px;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--muted);
   }
   .sub-controls button {
@@ -210,8 +265,12 @@
     border: none;
     color: var(--muted);
     text-decoration: underline;
-    font-size: 12px;
+    font-size: 11px;
     padding: 4px;
+    cursor: pointer;
+  }
+  .sub-controls button.reset-btn {
+    color: #fca5a5;
   }
   @keyframes pulse {
     0% { opacity: 1; }
@@ -224,7 +283,7 @@
 
 <header>
   <div>🔥 連続 <span id="streak">0</span>日</div>
-  <div class="badge">平均スコア: <span id="avgScore">0</span>%（習得 <span id="masteredCount">0</span>/50）</div>
+  <div class="badge">平均: <span id="avgScore">0</span>%（厳格化: <span id="strictCount">0</span>/50）</div>
 </header>
 
 <div class="progress-dots" id="dots">
@@ -237,35 +296,46 @@
   <div>
     <div class="card-top">
       <div class="category" id="category">LOADING</div>
-      <div class="score-tag" id="scoreTag">未挑戦</div>
+      <div class="tags-right">
+        <span class="mode-tag easy" id="modeTag">🌱 甘め</span>
+        <span class="score-tag" id="scoreTag">未挑戦</span>
+      </div>
     </div>
 
-    <!-- タップで表示される日本語状況エリア -->
+    <div class="prompt-box">
+      <span class="prompt-label">💬 相手の発言・きっかけ:</span>
+      <div class="prompt-text" id="promptText">...</div>
+    </div>
+
     <div class="situation-box" id="situationBox">
-      <div class="situation masked" id="situation">👆 タップして日本語の状況を表示</div>
+      <div class="situation masked" id="situation">👆 困ったらタップ（日本語の返し方ヒント）</div>
     </div>
     
-    <!-- 最初はぼかされている英文エリア -->
     <div class="en-box" id="enBox">
+      <span class="en-label">あなたの返答例（タップで表示）:</span>
       <div class="en-text hidden-text" id="enText">...</div>
-      <button class="toggle-hint" id="toggleBlurBtn" type="button">👁 英文を表示</button>
+      <div class="en-actions">
+        <button class="toggle-hint" id="toggleBlurBtn" type="button">👁 答えを見る</button>
+        <button class="toggle-hint" id="playAnswerBtn" type="button" style="display:none;">🔊 お手本を聞く</button>
+      </div>
     </div>
 
     <div class="recognized-box">
       <span class="rec-label">認識されたあなたの英語:</span>
-      <span class="rec-text" id="recText">（マイクを押して話してください）</span>
+      <span class="rec-text" id="recText">（相手の言葉に短文で返してみてください）</span>
     </div>
     <div class="status-msg" id="statusMsg"></div>
   </div>
 
   <div>
     <div class="controls" id="controls">
-      <button class="action-btn btn-listen" id="listenBtn">🔊 聞く</button>
-      <button class="action-btn btn-speak" id="speakBtn">🎤 話す</button>
+      <button class="action-btn btn-listen" onclick="speakPrompt()">🔊 相手の声を聞く</button>
+      <button class="action-btn btn-speak" id="speakBtn" onclick="startListening()">🎤 返答する</button>
     </div>
     <div class="sub-controls">
       <button id="speedBtn">速度: 1.0x</button>
-      <button id="skipBtn">この問題をスキップ →</button>
+      <button id="resetStrictBtn" class="reset-btn">判定を甘めにリセット</button>
+      <button id="skipBtn">スキップ →</button>
     </div>
   </div>
 </div>
@@ -273,390 +343,38 @@
 <script>
 const PHRASES = [
   // --- オンライン会議・仕事（25フレーズ） ---
-  { id: 1, cat: "会議・確認", sit: "1点だけ確認したい時", en: "Let me clarify one thing.", kw: ["clarify", "one", "thing"] },
-  { id: 2, cat: "会議・確認", sit: "相手の意図を言い換えて確認する時", en: "So, what you mean is we need more time. Right?", kw: ["mean", "need", "more", "time"] },
-  { id: 3, cat: "会議・確認", sit: "もう少し詳しく説明してほしい時", en: "Could you explain that part a bit more?", kw: ["explain", "part", "more"] },
-  { id: 4, cat: "会議・確認", sit: "前提条件が合っているか確かめる時", en: "Just to be sure, is this the latest version?", kw: ["sure", "latest", "version"] },
-  { id: 5, cat: "会議・意見", sit: "結論から賛成を伝える時", en: "I agree with that. It makes sense.", kw: ["agree", "makes", "sense"] },
-  { id: 6, cat: "会議・意見", sit: "理由を添えて賛成する時", en: "I prefer option A, because it saves time.", kw: ["prefer", "option", "saves", "time"] },
-  { id: 7, cat: "会議・意見", sit: "少し懸念があることをやんわり伝える時", en: "I see your point, but I have one concern.", kw: ["point", "one", "concern"] },
-  { id: 8, cat: "会議・意見", sit: "シンプルに保つべきだと提案する時", en: "I think we should keep it simple.", kw: ["think", "keep", "simple"] },
-  { id: 9, cat: "会議・意見", sit: "今すぐには判断できないと伝える時", en: "I'm not sure yet. Let me check the details.", kw: ["sure", "check", "details"] },
-  { id: 10, cat: "会議・進行", sit: "画面共有をしながら話す時", en: "Can you see my screen now?", kw: ["see", "screen", "now"] },
-  { id: 11, cat: "会議・進行", sit: "音声が途切れた・聞き取れなかった時", en: "Sorry, the audio broke up. Could you say that again?", kw: ["sorry", "again"] },
-  { id: 12, cat: "会議・進行", sit: "少し考える時間がほしい時", en: "Give me a second to think about it.", kw: ["second", "think"] },
-  { id: 13, cat: "会議・進行", sit: "本題に戻る時", en: "Let's get back to the main topic.", kw: ["back", "main", "topic"] },
-  { id: 14, cat: "会議・進行", sit: "次のステップを確認する時", en: "What is our next step after this meeting?", kw: ["next", "step"] },
-  { id: 15, cat: "会議・進捗", sit: "順調に進んでいると報告する時", en: "Everything is going well so far.", kw: ["everything", "well", "far"] },
-  { id: 16, cat: "会議・進捗", sit: "問題が見つかったと報告する時", en: "We found a small issue during the test.", kw: ["found", "issue", "test"] },
-  { id: 17, cat: "会議・進捗", sit: "すでに修正済みだと伝える時", en: "I already fixed that problem yesterday.", kw: ["already", "fixed", "problem"] },
-  { id: 18, cat: "会議・進捗", sit: "明日までに終わると伝える時", en: "I will finish this task by tomorrow.", kw: ["finish", "task", "tomorrow"] },
-  { id: 19, cat: "会議・技術", sit: "手順書に従う必要があると伝える時", en: "We need to follow the new guidelines.", kw: ["need", "follow", "guidelines"] },
-  { id: 20, cat: "会議・技術", sit: "原因を調査中だと伝える時", en: "We are checking the root cause now.", kw: ["checking", "cause", "now"] },
-  { id: 21, cat: "会議・技術", sit: "再現性を確認したい時", en: "Does this happen every time?", kw: ["happen", "every", "time"] },
-  { id: 22, cat: "会議・技術", sit: "手動より自動化が良いと言う時", en: "Doing it manually takes too much time.", kw: ["manually", "too", "much", "time"] },
-  { id: 23, cat: "会議・締め", sit: "チャットで詳細を送ると伝える時", en: "I will send the details in the chat.", kw: ["send", "details", "chat"] },
-  { id: 24, cat: "会議・締め", sit: "他に質問がないか聞く時", en: "Do you have any questions so far?", kw: ["any", "questions"] },
-  { id: 25, cat: "会議・締め", sit: "会議を感謝して終える時", en: "Thank you for your time today.", kw: ["thank", "time", "today"] },
+  { id: 1, cat: "会議・確認", prompt: "We will change the schedule from next week.", sit: "1点だけ確認したい時", en: "Let me clarify one thing.", kw: ["clarify", "one", "thing"] },
+  { id: 2, cat: "会議・確認", prompt: "The current process takes too many steps.", sit: "相手の意図を言い換えて確認する時（もっと時間が必要ということ？）", en: "So, what you mean is we need more time. Right?", kw: ["mean", "need", "more", "time"] },
+  { id: 3, cat: "会議・確認", prompt: "There is a small bug in the new module.", sit: "その部分をもう少し詳しく説明してほしい時", en: "Could you explain that part a bit more?", kw: ["explain", "part", "more"] },
+  { id: 4, cat: "会議・確認", prompt: "Please check the document I just sent.", sit: "念のため、それが最新版か確かめる時", en: "Just to be sure, is this the latest version?", kw: ["sure", "latest", "version"] },
+  { id: 5, cat: "会議・意見", prompt: "Should we start with a small test first?", sit: "結論から賛成を伝える時（筋が通っている）", en: "I agree with that. It makes sense.", kw: ["agree", "makes", "sense"] },
+  { id: 6, cat: "会議・意見", prompt: "Do you prefer option A or option B?", sit: "時間の節約になるからA案がいいと伝える時", en: "I prefer option A, because it saves time.", kw: ["prefer", "option", "saves", "time"] },
+  { id: 7, cat: "会議・意見", prompt: "This new tool has many great features.", sit: "言いたいことは分かるが、1つ懸念があると伝える時", en: "I see your point, but I have one concern.", kw: ["point", "one", "concern"] },
+  { id: 8, cat: "会議・意見", prompt: "Should we add more options to this screen?", sit: "シンプルに保つべきだと提案する時", en: "I think we should keep it simple.", kw: ["think", "keep", "simple"] },
+  { id: 9, cat: "会議・意見", prompt: "Can we release this update today?", sit: "まだ分からない、詳細を確認させてと伝える時", en: "I'm not sure yet. Let me check the details.", kw: ["sure", "check", "details"] },
+  { id: 10, cat: "会議・進行", prompt: "Could you show us the test results?", sit: "画面共有をしながら見えているか確認する時", en: "Can you see my screen now?", kw: ["see", "screen", "now"] },
+  { id: 11, cat: "会議・進行", prompt: "(Audio glitches)... so we need to fix it by Friday.", sit: "音声が途切れたのでもう一度言ってほしい時", en: "Sorry, the audio broke up. Could you say that again?", kw: ["sorry", "again"] },
+  { id: 12, cat: "会議・進行", prompt: "What do you think about this proposal?", sit: "少し考える時間がほしい時", en: "Give me a second to think about it.", kw: ["second", "think"] },
+  { id: 13, cat: "会議・進行", prompt: "By the way, did you watch the game yesterday?", sit: "雑談を切り上げて本題に戻る時", en: "Let's get back to the main topic.", kw: ["back", "main", "topic"] },
+  { id: 14, cat: "会議・進行", prompt: "Okay, we all agree on this plan.", sit: "この会議の後の次のステップを確認する時", en: "What is our next step after this meeting?", kw: ["next", "step"] },
+  { id: 15, cat: "会議・進捗", prompt: "How is your project going this week?", sit: "今のところすべて順調だと報告する時", en: "Everything is going well so far.", kw: ["everything", "well", "far"] },
+  { id: 16, cat: "会議・進捗", prompt: "Did you find anything during the review?", sit: "テスト中に小さな問題が見つかったと報告する時", en: "We found a small issue during the test.", kw: ["found", "issue", "test"] },
+  { id: 17, cat: "会議・進捗", prompt: "Are you still working on that login error?", sit: "すでに昨日その問題は修正したと伝える時", en: "I already fixed that problem yesterday.", kw: ["already", "fixed", "problem"] },
+  { id: 18, cat: "会議・進捗", prompt: "When will you finish this report?", sit: "明日までにこのタスクを終わらせると伝える時", en: "I will finish this task by tomorrow.", kw: ["finish", "task", "tomorrow"] },
+  { id: 19, cat: "会議・技術", prompt: "How should we set up the new server?", sit: "新しいガイドラインに従う必要があると伝える時", en: "We need to follow the new guidelines.", kw: ["need", "follow", "guidelines"] },
+  { id: 20, cat: "会議・技術", prompt: "Why did the system stop last night?", sit: "今、根本原因を調査中だと伝える時", en: "We are checking the root cause now.", kw: ["checking", "cause", "now"] },
+  { id: 21, cat: "会議・技術", prompt: "The screen freezes when I click this button.", sit: "それは毎回起きるのか再現性を確認したい時", en: "Does this happen every time?", kw: ["happen", "every", "time"] },
+  { id: 22, cat: "会議・技術", prompt: "Should we check these 500 files by hand?", sit: "手作業でやるのは時間がかかりすぎると言う時", en: "Doing it manually takes too much time.", kw: ["manually", "too", "much", "time"] },
+  { id: 23, cat: "会議・締め", prompt: "Where can I find the link to the file?", sit: "チャットで詳細を送ると伝える時", en: "I will send the details in the chat.", kw: ["send", "details", "chat"] },
+  { id: 24, cat: "会議・締め", prompt: "I just explained the whole workflow.", sit: "ここまでで何か質問があるか聞く時", en: "Do you have any questions so far?", kw: ["any", "questions"] },
+  { id: 25, cat: "会議・締め", prompt: "That's all from my side. Thank you.", sit: "今日はお時間いただきありがとうございましたと締める時", en: "Thank you for your time today.", kw: ["thank", "time", "today"] },
 
   // --- 日常会話・短文ブロック（25フレーズ） ---
-  { id: 26, cat: "日常・好み", sit: "安いホテル派の理由を短文で言う時", en: "I prefer cheap hotels. Clean and safe is enough.", kw: ["prefer", "cheap", "hotels", "enough"] },
-  { id: 27, cat: "日常・好み", sit: "良いホテル派の理由を短文で言う時", en: "I prefer nice hotels. A big bed is important.", kw: ["prefer", "nice", "hotels", "bed"] },
-  { id: 28, cat: "日常・好み", sit: "外食より自炊が好きだと伝える時", en: "I like cooking at home. It is healthy and cheap.", kw: ["cooking", "home", "healthy"] },
-  { id: 29, cat: "日常・好み", sit: "静かな場所が好きだと伝える時", en: "I like quiet places. Crowded places make me tired.", kw: ["quiet", "places", "tired"] },
-  { id: 30, cat: "日常・習慣", sit: "週末の運動習慣を伝える時", en: "I usually play tennis on weekends. It keeps me healthy.", kw: ["usually", "tennis", "weekends"] },
-  { id: 31, cat: "日常・習慣", sit: "毎朝のルーティンを伝える時", en: "I always drink coffee in the morning. It wakes me up.", kw: ["always", "coffee", "morning"] },
-  { id: 32, cat: "日常・習慣", sit: "家族との普段の会話を伝える時", en: "We talk every day at dinner. We share daily news.", kw: ["talk", "every", "day", "dinner"] },
-  { id: 33, cat: "日常・習慣", sit: "離れて暮らす家族との連絡手段を言う時", en: "We don't meet often. So, we use LINE sometimes.", kw: ["meet", "often", "use", "line"] },
-  { id: 34, cat: "日常・近況", sit: "最近忙しかったと伝える時", en: "I was very busy this week. Finally, it is Friday.", kw: ["busy", "week", "friday"] },
-  { id: 35, cat: "日常・近況", sit: "少し疲れていると伝える時", en: "Actually, I'm a bit tired today. I didn't sleep well.", kw: ["actually", "tired", "today"] },
-  { id: 36, cat: "日常・近況", sit: "新しいことを始めたと伝える時", en: "I started a new project recently. It is very interesting.", kw: ["started", "new", "project", "interesting"] },
-  { id: 37, cat: "日常・予定", sit: "週末の予定を伝える時", en: "I'm planning to relax at home this weekend.", kw: ["planning", "relax", "weekend"] },
-  { id: 38, cat: "日常・予定", sit: "旅行の計画を伝える時", en: "I'm going to visit Paris next month. I can't wait.", kw: ["visit", "paris", "next", "month"] },
-  { id: 39, cat: "日常・天気", sit: "天気と気分をつなげて話す時", en: "It is very sunny today. It's a great day for walking.", kw: ["sunny", "today", "walking"] },
-  { id: 40, cat: "日常・天気", sit: "寒さについて一言添える時", en: "It got really cold suddenly. Winter is coming.", kw: ["cold", "suddenly", "winter"] },
-  { id: 41, cat: "日常・感想", sit: "映画やドラマの感想を短く言う時", en: "I watched that drama. The story was very exciting.", kw: ["watched", "story", "exciting"] },
-  { id: 42, cat: "日常・感想", sit: "食事が美味しかったと伝える時", en: "This food is delicious. I want to come here again.", kw: ["food", "delicious", "again"] },
-  { id: 43, cat: "日常・感想", sit: "思ったより簡単だったと言う時", en: "It was easier than I thought. I finished it quickly.", kw: ["easier", "thought", "quickly"] },
-  { id: 44, cat: "日常・感想", sit: "思ったより難しかったと言う時", en: "It was harder than I expected. I need more practice.", kw: ["harder", "expected", "practice"] },
-  { id: 45, cat: "日常・依頼", sit: "写真を撮ってもらう時", en: "Excuse me, could you take a picture of us?", kw: ["excuse", "take", "picture"] },
-  { id: 46, cat: "日常・依頼", sit: "おすすめを聞く時", en: "What do you recommend here? Everything looks good.", kw: ["recommend", "here"] },
-  { id: 47, cat: "日常・会話術", sit: "相手の話に共感する時", en: "That sounds great. Tell me more about it.", kw: ["sounds", "great", "tell", "more"] },
-  { id: 48, cat: "日常・会話術", sit: "驚いた時のリアクション", en: "Really? I didn't know that. That's surprising.", kw: ["really", "know", "surprising"] },
-  { id: 49, cat: "日常・会話術", sit: "話題を変える時", en: "By the way, how is your work going?", kw: ["way", "work", "going"] },
-  { id: 50, cat: "日常・会話術", sit: "別れ際の自然な挨拶", en: "It was nice talking to you. Have a great day.", kw: ["nice", "talking", "great", "day"] }
-];
-
-const STATE_KEY = "daily_english_50_v1";
-let saved = JSON.parse(localStorage.getItem(STATE_KEY)) || {};
-let state = {
-  mastered: saved.mastered || [],
-  scores: saved.scores || {},
-  streak: saved.streak || 0,
-  lastDate: saved.lastDate || null
-};
-
-state.mastered.forEach(id => {
-  if (state.scores[id] === undefined) state.scores[id] = 80;
-});
-
-let sessionQueue = [];
-let currentIndex = 0;
-let isClearedCurrent = false;
-let speechRate = 1.0;
-
-// デフォルトで英文も日本語も隠す状態
-let isEnHidden = true;
-let isSitHidden = true;
-
-function pickWeightedPhrases(count, excludeIds = []) {
-  let candidates = PHRASES.filter(p => !excludeIds.includes(p.id));
-  const picked = [];
-
-  for (let i = 0; i < count && candidates.length > 0; i++) {
-    const weights = candidates.map(p => {
-      const s = state.scores[p.id] !== undefined ? state.scores[p.id] : 0;
-      return Math.pow(105 - s, 2);
-    });
-
-    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
-    let r = Math.random() * totalWeight;
-    let selectedIdx = 0;
-
-    for (let j = 0; j < candidates.length; j++) {
-      r -= weights[j];
-      if (r <= 0) {
-        selectedIdx = j;
-        break;
-      }
-    }
-
-    picked.push(candidates[selectedIdx]);
-    candidates.splice(selectedIdx, 1);
-  }
-  return picked;
-}
-
-function initSession() {
-  sessionQueue = pickWeightedPhrases(3);
-  currentIndex = 0;
-  updateStatsUI();
-  renderCard();
-}
-
-function updateStatsUI() {
-  document.getElementById("streak").textContent = state.streak;
-  document.getElementById("masteredCount").textContent = state.mastered.length;
-  
-  const scoreValues = Object.values(state.scores);
-  const avg = scoreValues.length > 0
-    ? Math.round(scoreValues.reduce((a, b) => a + b, 0) / PHRASES.length)
-    : 0;
-  document.getElementById("avgScore").textContent = avg;
-
-  const dots = document.getElementById("dots").children;
-  for (let i = 0; i < 3; i++) {
-    dots[i].className = "dot" + (i < currentIndex ? " done" : i === currentIndex ? " active" : "");
-  }
-}
-
-function updateVisibilityUI() {
-  const item = sessionQueue[currentIndex];
-  
-  // 日本語状況の表示切り替え
-  const sitBox = document.getElementById("situationBox");
-  const sitEl = document.getElementById("situation");
-  if (isSitHidden) {
-    sitBox.classList.remove("revealed");
-    sitEl.className = "situation masked";
-    sitEl.textContent = "👆 タップして日本語の状況を表示";
-  } else {
-    sitBox.classList.add("revealed");
-    sitEl.className = "situation";
-    sitEl.textContent = item.sit;
-  }
-
-  // 英文の表示切り替え
-  const enEl = document.getElementById("enText");
-  const toggleBtn = document.getElementById("toggleBlurBtn");
-  enEl.textContent = item.en;
-  if (isEnHidden) {
-    enEl.className = "en-text hidden-text";
-    toggleBtn.textContent = "👁 英文を表示";
-  } else {
-    enEl.className = "en-text";
-    toggleBtn.textContent = "🙈 英文を隠す";
-  }
-}
-
-function renderCard() {
-  isClearedCurrent = false;
-  // 問題が切り替わるたびに両方隠した状態に戻す
-  isEnHidden = true;
-  isSitHidden = true;
-
-  const item = sessionQueue[currentIndex];
-  const card = document.getElementById("card");
-  card.classList.remove("cleared");
-  
-  document.getElementById("category").textContent = `Q${currentIndex + 1}/3 ・ ${item.cat}`;
-  
-  const scoreTag = document.getElementById("scoreTag");
-  const prevScore = state.scores[item.id];
-  if (prevScore === undefined) {
-    scoreTag.textContent = "🆕 未挑戦";
-    scoreTag.className = "score-tag";
-  } else if (prevScore < 75) {
-    scoreTag.textContent = `⚠️ 苦手 (${prevScore}%)`;
-    scoreTag.className = "score-tag weak";
-  } else if (prevScore < 100) {
-    scoreTag.textContent = `前回: ${prevScore}%`;
-    scoreTag.className = "score-tag";
-  } else {
-    scoreTag.textContent = `✨ 100%達成済`;
-    scoreTag.className = "score-tag perfect";
-  }
-
-  updateVisibilityUI();
-  
-  document.getElementById("recText").textContent = "（マイクを押して話してください）";
-  document.getElementById("statusMsg").textContent = "";
-  
-  renderControls(false);
-  updateStatsUI();
-}
-
-function renderControls(cleared) {
-  const controls = document.getElementById("controls");
-  if (!cleared) {
-    controls.innerHTML = `
-      <button class="action-btn btn-listen" onclick="speakSample()">🔊 聞く</button>
-      <button class="action-btn btn-speak" id="speakBtn" onclick="startListening()">🎤 話す</button>
-    `;
-  } else {
-    const isLast = currentIndex === 2;
-    controls.innerHTML = `
-      <button class="action-btn btn-next" onclick="nextQuestion()">
-        ${isLast ? "🎉 今日の3問を完了する！" : "次へ進む →"}
-      </button>
-    `;
-  }
-}
-
-function speakSample() {
-  window.speechSynthesis.cancel();
-  const item = sessionQueue[currentIndex];
-  const uttr = new SpeechSynthesisUtterance(item.en);
-  uttr.lang = "en-US";
-  uttr.rate = speechRate;
-  window.speechSynthesis.speak(uttr);
-}
-
-function startListening() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    alert("このブラウザは音声認識に対応していません。Chromeを使用してください。");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = "en-US";
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
-
-  const speakBtn = document.getElementById("speakBtn");
-  const recText = document.getElementById("recText");
-  const statusMsg = document.getElementById("statusMsg");
-
-  speakBtn.classList.add("listening");
-  speakBtn.textContent = "👂 聞き取り中...";
-  statusMsg.textContent = "";
-
-  recognition.onresult = (event) => {
-    let transcript = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      transcript += event.results[i][0].transcript;
-    }
-    recText.textContent = transcript;
-
-    if (event.results[0].isFinal) {
-      evaluateSpeech(transcript);
-    }
-  };
-
-  recognition.onerror = () => {
-    speakBtn.classList.remove("listening");
-    speakBtn.textContent = "🎤 話す";
-    statusMsg.style.color = "var(--warn)";
-    statusMsg.textContent = "うまく聞き取れませんでした。もう一度どうぞ！";
-  };
-
-  recognition.onend = () => {
-    if (!isClearedCurrent && document.getElementById("speakBtn")) {
-      const btn = document.getElementById("speakBtn");
-      btn.classList.remove("listening");
-      btn.textContent = "🎤 話す";
-    }
-  };
-
-  recognition.start();
-}
-
-function evaluateSpeech(transcript) {
-  const item = sessionQueue[currentIndex];
-  const clean = transcript.toLowerCase().replace(/[.,!?']/g, "");
-  const words = clean.split(/\s+/);
-
-  let matched = 0;
-  item.kw.forEach(k => {
-    if (words.includes(k.toLowerCase()) || clean.includes(k.toLowerCase())) {
-      matched++;
-    }
-  });
-
-  const pct = Math.round((matched / item.kw.length) * 100);
-  const statusMsg = document.getElementById("statusMsg");
-
-  state.scores[item.id] = pct;
-
-  if (pct >= 75) {
-    isClearedCurrent = true;
-    // クリア時は答え合わせとして英文と日本語を両方オープン
-    isEnHidden = false;
-    isSitHidden = false;
-    updateVisibilityUI();
-
-    document.getElementById("card").classList.add("cleared");
-    statusMsg.style.color = "var(--success)";
-    statusMsg.textContent = `✅ Clear!（一致度 ${pct}%）`;
-    if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
-
-    if (!state.mastered.includes(item.id)) {
-      state.mastered.push(item.id);
-    }
-    saveState();
-    updateStatsUI();
-    renderControls(true);
-  } else {
-    saveState();
-    updateStatsUI();
-    statusMsg.style.color = "var(--warn)";
-    statusMsg.textContent = `惜しい！（一致度 ${pct}%）次回も優先出題されます`;
-  }
-}
-
-function nextQuestion() {
-  if (currentIndex < 2) {
-    currentIndex++;
-    renderCard();
-  } else {
-    completeDailyGoal();
-  }
-}
-
-function completeDailyGoal() {
-  const today = new Date().toISOString().slice(0, 10);
-  if (state.lastDate !== today) {
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    state.streak = (state.lastDate === yesterday) ? state.streak + 1 : 1;
-    state.lastDate = today;
-    saveState();
-  }
-  updateStatsUI();
-  document.getElementById("dots").children[2].className = "dot done";
-  
-  const card = document.getElementById("card");
-  card.innerHTML = `
-    <div style="text-align:center; padding: 30px 10px;">
-      <div style="font-size: 48px;">🎉</div>
-      <h2>今日の課題クリア！</h2>
-      <p style="color:var(--muted); line-height:1.6;">
-        連続記録: <strong>${state.streak}日</strong><br>
-        習得フレーズ: <strong>${state.mastered.length} / 50</strong>
-      </p>
-      <button class="action-btn btn-next" style="width:100%; margin-top:20px;" onclick="initSession()">
-        おかわり（苦手優先で次の3問）
-      </button>
-    </div>
-  `;
-}
-
-function saveState() {
-  localStorage.setItem(STATE_KEY, JSON.stringify(state));
-}
-
-// 日本語エリアのタップ切り替え
-document.getElementById("situationBox").onclick = () => {
-  isSitHidden = !isSitHidden;
-  updateVisibilityUI();
-};
-
-// 英文エリアのタップ切り替え
-document.getElementById("enBox").onclick = () => {
-  isEnHidden = !isEnHidden;
-  updateVisibilityUI();
-};
-
-document.getElementById("speedBtn").onclick = (e) => {
-  speechRate = speechRate === 1.0 ? 0.8 : 1.0;
-  e.target.textContent = `速度: ${speechRate.toFixed(1)}x`;
-};
-
-document.getElementById("skipBtn").onclick = () => {
-  const currentId = sessionQueue[currentIndex].id;
-  if (state.scores[currentId] === undefined) {
-    state.scores[currentId] = 30;
-    saveState();
-  }
-  const currentIds = sessionQueue.map(q => q.id);
-  const replacement = pickWeightedPhrases(1, currentIds);
-  if (replacement.length > 0) {
-    sessionQueue[currentIndex] = replacement[0];
-    renderCard();
-  }
-};
-
-initSession();
-</script>
-</body>
-</html>
+  { id: 26, cat: "日常・好み", prompt: "Which do you prefer, cheap hotels or nice hotels?", sit: "安いホテル派（清潔で安全なら十分）と短文で言う時", en: "I prefer cheap hotels. Clean and safe is enough.", kw: ["prefer", "cheap", "hotels", "enough"] },
+  { id: 27, cat: "日常・好み", prompt: "What kind of hotel do you usually book?", sit: "良いホテル派（大きなベッドが重要）と短文で言う時", en: "I prefer nice hotels. A big bed is important.", kw: ["prefer", "nice", "hotels", "bed"] },
+  { id: 28, cat: "日常・好み", prompt: "Do you often eat out at restaurants?", sit: "自炊が好き（健康的で安い）と伝える時", en: "I like cooking at home. It is healthy and cheap.", kw: ["cooking", "home", "healthy"] },
+  { id: 29, cat: "日常・好み", prompt: "Do you like popular tourist spots?", sit: "静かな場所が好き（人混みは疲れる）と伝える時", en: "I like quiet places. Crowded places make me tired.", kw: ["quiet", "places", "tired"] },
+  { id: 30, cat: "日常・習慣", prompt: "What do you usually do on weekends?", sit: "週末はたいていテニスをする（健康維持になる）と伝える時", en: "I usually play tennis on weekends. It keeps me healthy.", kw: ["usually", "tennis", "weekends"] },
+  { id: 31, cat: "日常・習慣", prompt: "How do you start your morning?", sit: "毎朝コーヒーを飲む（目が覚める）と伝える時", en: "I always drink coffee in the morning. It wakes me up.", kw: ["always", "coffee", "morning"] },
+  { id: 32, cat: "日常・習慣", prompt: "Do you communicate well with your family?", sit: "毎日夕食の時に話す（日常の出来事を共有する）と伝える時", en: "We talk every day at dinner. We share daily news.", kw: ["talk", "every", "day", "dinner"] },
+  { id: 33, cat: "日常・
