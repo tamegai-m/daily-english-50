@@ -377,4 +377,448 @@ const PHRASES = [
   { id: 30, cat: "日常・習慣", prompt: "What do you usually do on weekends?", sit: "週末はたいていテニスをする（健康維持になる）と伝える時", en: "I usually play tennis on weekends. It keeps me healthy.", kw: ["usually", "tennis", "weekends"] },
   { id: 31, cat: "日常・習慣", prompt: "How do you start your morning?", sit: "毎朝コーヒーを飲む（目が覚める）と伝える時", en: "I always drink coffee in the morning. It wakes me up.", kw: ["always", "coffee", "morning"] },
   { id: 32, cat: "日常・習慣", prompt: "Do you communicate well with your family?", sit: "毎日夕食の時に話す（日常の出来事を共有する）と伝える時", en: "We talk every day at dinner. We share daily news.", kw: ["talk", "every", "day", "dinner"] },
-  { id: 33, cat: "日常・
+  { id: 33, cat: "日常・習慣", prompt: "How do you stay in touch with your relatives?", sit: "頻繁には会わないので時々LINEを使うと言う時", en: "We don't meet often. So, we use LINE sometimes.", kw: ["meet", "often", "use", "line"] },
+  { id: 34, cat: "日常・近況", prompt: "How was your week?", sit: "今週はとても忙しかった、やっと金曜日だと伝える時", en: "I was very busy this week. Finally, it is Friday.", kw: ["busy", "week", "friday"] },
+  { id: 35, cat: "日常・近況", prompt: "You look a little sleepy. Are you okay?", sit: "実は今日ちょっと疲れている（よく眠れなかった）と伝える時", en: "Actually, I'm a bit tired today. I didn't sleep well.", kw: ["actually", "tired", "today"] },
+  { id: 36, cat: "日常・近況", prompt: "Anything new happening lately?", sit: "最近新しいプロジェクトを始めた（とても面白い）と伝える時", en: "I started a new project recently. It is very interesting.", kw: ["started", "new", "project", "interesting"] },
+  { id: 37, cat: "日常・予定", prompt: "Do you have any plans for this weekend?", sit: "今週末は家でリラックスする予定だと伝える時", en: "I'm planning to relax at home this weekend.", kw: ["planning", "relax", "weekend"] },
+  { id: 38, cat: "日常・予定", prompt: "Where are you going for your next vacation?", sit: "来月パリに行く予定（待ちきれない）と伝える時", en: "I'm going to visit Paris next month. I can't wait.", kw: ["visit", "paris", "next", "month"] },
+  { id: 39, cat: "日常・天気", prompt: "How is the weather outside today?", sit: "今日はとても晴れている（散歩日和だ）と伝える時", en: "It is very sunny today. It's a great day for walking.", kw: ["sunny", "today", "walking"] },
+  { id: 40, cat: "日常・天気", prompt: "You are wearing a thick coat today.", sit: "急にすごく寒くなった（もうすぐ冬だ）と一言添える時", en: "It got really cold suddenly. Winter is coming.", kw: ["cold", "suddenly", "winter"] },
+  { id: 41, cat: "日常・感想", prompt: "Did you like the drama I recommended?", sit: "そのドラマを見た（ストーリーがとても面白かった）と言う時", en: "I watched that drama. The story was very exciting.", kw: ["watched", "story", "exciting"] },
+  { id: 42, cat: "日常・感想", prompt: "How do you like the food here?", sit: "この料理は美味しい（またここに来たい）と伝える時", en: "This food is delicious. I want to come here again.", kw: ["food", "delicious", "again"] },
+  { id: 43, cat: "日常・感想", prompt: "How was the setup process?", sit: "思ったより簡単だった（すぐに終わった）と言う時", en: "It was easier than I thought. I finished it quickly.", kw: ["easier", "thought", "quickly"] },
+  { id: 44, cat: "日常・感想", prompt: "How did the test go?", sit: "予想より難しかった（もっと練習が必要）と言う時", en: "It was harder than I expected. I need more practice.", kw: ["harder", "expected", "practice"] },
+  { id: 45, cat: "日常・依頼", prompt: "This is a great spot for a photo!", sit: "すみません、私たちの写真を撮ってもらえますか？と頼む時", en: "Excuse me, could you take a picture of us?", kw: ["excuse", "take", "picture"] },
+  { id: 46, cat: "日常・依頼", prompt: "Are you ready to order?", sit: "ここは何がおすすめですか？（全部美味しそう）と聞く時", en: "What do you recommend here? Everything looks good.", kw: ["recommend", "here"] },
+  { id: 47, cat: "日常・会話術", prompt: "I started learning to play the guitar last month.", sit: "それはいいですね、もっと詳しく聞かせてと共感する時", en: "That sounds great. Tell me more about it.", kw: ["sounds", "great", "tell", "more"] },
+  { id: 48, cat: "日常・会話術", prompt: "Did you know this building is 200 years old?", sit: "本当に？知らなかった、それは驚きだと反応する時", en: "Really? I didn't know that. That's surprising.", kw: ["really", "know", "surprising"] },
+  { id: 49, cat: "日常・会話術", prompt: "Anyway, the weather has been nice lately.", sit: "ところで、お仕事の方はどうですか？と話題を変える時", en: "By the way, how is your work going?", kw: ["way", "work", "going"] },
+  { id: 50, cat: "日常・会話術", prompt: "I have to go now. See you next time!", sit: "お話しできてよかったです、良い一日をと挨拶する時", en: "It was nice talking to you. Have a great day.", kw: ["nice", "talking", "great", "day"] }
+];
+
+const STATE_KEY = "daily_english_50_v1";
+let saved = JSON.parse(localStorage.getItem(STATE_KEY)) || {};
+let state = {
+  mastered: saved.mastered || [],   // 1回以上クリアしたID（次回から厳しめ判定になる）
+  scores: saved.scores || {},
+  streak: saved.streak || 0,
+  lastDate: saved.lastDate || null
+};
+
+let sessionQueue = [];
+let currentIndex = 0;
+let isClearedCurrent = false;
+let speechRate = 1.0;
+
+let isEnHidden = true;
+let isSitHidden = true;
+
+// 短縮形を正規化して公平に比較するヘルパー
+function normalizeText(str) {
+  return str.toLowerCase()
+    .replace(/i'm/g, "i am")
+    .replace(/it's/g, "it is")
+    .replace(/that's/g, "that is")
+    .replace(/don't/g, "do not")
+    .replace(/didn't/g, "did not")
+    .replace(/can't/g, "cannot")
+    .replace(/let's/g, "let us")
+    .replace(/[.,!?'"\-]/g, "")
+    .trim();
+}
+
+// 全文の単語一致率＆語順類似度を計算（厳しめモード用）
+function calcStrictAccuracy(targetEn, spokenText) {
+  const targetWords = normalizeText(targetEn).split(/\s+/).filter(Boolean);
+  const spokenWords = normalizeText(spokenText).split(/\s+/).filter(Boolean);
+  if (targetWords.length === 0) return 0;
+
+  // LCS（最長共通部分列）で語順と単語の一致数をカウント
+  const m = targetWords.length;
+  const n = spokenWords.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (targetWords[i - 1] === spokenWords[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1] + 1;
+      } else {
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+  }
+
+  const matchedCount = dp[m][n];
+  return Math.round((matchedCount / m) * 100);
+}
+
+function pickWeightedPhrases(count, excludeIds = []) {
+  let candidates = PHRASES.filter(p => !excludeIds.includes(p.id));
+  const picked = [];
+
+  for (let i = 0; i < count && candidates.length > 0; i++) {
+    const weights = candidates.map(p => {
+      const s = state.scores[p.id] !== undefined ? state.scores[p.id] : 0;
+      return Math.pow(105 - s, 2);
+    });
+
+    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+    let r = Math.random() * totalWeight;
+    let selectedIdx = 0;
+
+    for (let j = 0; j < candidates.length; j++) {
+      r -= weights[j];
+      if (r <= 0) {
+        selectedIdx = j;
+        break;
+      }
+    }
+
+    picked.push(candidates[selectedIdx]);
+    candidates.splice(selectedIdx, 1);
+  }
+  return picked;
+}
+
+function initSession() {
+  sessionQueue = pickWeightedPhrases(3);
+  currentIndex = 0;
+  updateStatsUI();
+  renderCard();
+}
+
+function updateStatsUI() {
+  document.getElementById("streak").textContent = state.streak;
+  document.getElementById("strictCount").textContent = state.mastered.length;
+  
+  const scoreValues = Object.values(state.scores);
+  const avg = scoreValues.length > 0
+    ? Math.round(scoreValues.reduce((a, b) => a + b, 0) / PHRASES.length)
+    : 0;
+  document.getElementById("avgScore").textContent = avg;
+
+  const dots = document.getElementById("dots").children;
+  for (let i = 0; i < 3; i++) {
+    dots[i].className = "dot" + (i < currentIndex ? " done" : i === currentIndex ? " active" : "");
+  }
+}
+
+function updateVisibilityUI() {
+  const item = sessionQueue[currentIndex];
+  
+  const sitBox = document.getElementById("situationBox");
+  const sitEl = document.getElementById("situation");
+  if (isSitHidden) {
+    sitBox.classList.remove("revealed");
+    sitEl.className = "situation masked";
+    sitEl.textContent = "👆 困ったらタップ（日本語の返し方ヒント）";
+  } else {
+    sitBox.classList.add("revealed");
+    sitEl.className = "situation";
+    sitEl.textContent = "💡 " + item.sit;
+  }
+
+  const enEl = document.getElementById("enText");
+  const toggleBtn = document.getElementById("toggleBlurBtn");
+  const playAnsBtn = document.getElementById("playAnswerBtn");
+  enEl.textContent = item.en;
+
+  if (isEnHidden) {
+    enEl.className = "en-text hidden-text";
+    toggleBtn.textContent = "👁 答えを見る";
+    playAnsBtn.style.display = "none";
+  } else {
+    enEl.className = "en-text";
+    toggleBtn.textContent = "🙈 答えを隠す";
+    playAnsBtn.style.display = "inline-block";
+  }
+}
+
+function renderCard() {
+  isClearedCurrent = false;
+  isEnHidden = true;
+  isSitHidden = true;
+
+  const item = sessionQueue[currentIndex];
+  const card = document.getElementById("card");
+  card.classList.remove("cleared");
+  
+  document.getElementById("category").textContent = `Q${currentIndex + 1}/3 ・ ${item.cat}`;
+  document.getElementById("promptText").textContent = item.prompt;
+
+  // 厳しさレベル表示（1回クリア済なら「🔥 厳しめ」、未クリアなら「🌱 甘め」）
+  const isStrict = state.mastered.includes(item.id);
+  const modeTag = document.getElementById("modeTag");
+  if (isStrict) {
+    modeTag.textContent = "🔥 厳しめ (全文85%)";
+    modeTag.className = "mode-tag strict";
+  } else {
+    modeTag.textContent = "🌱 甘め (重要語75%)";
+    modeTag.className = "mode-tag easy";
+  }
+  
+  const scoreTag = document.getElementById("scoreTag");
+  const prevScore = state.scores[item.id];
+  if (prevScore === undefined) {
+    scoreTag.textContent = "🆕 未挑戦";
+    scoreTag.className = "score-tag";
+  } else if (prevScore < 85 && isStrict) {
+    scoreTag.textContent = `⚠️ 前回: ${prevScore}%`;
+    scoreTag.className = "score-tag weak";
+  } else if (prevScore < 75) {
+    scoreTag.textContent = `⚠️ 苦手 (${prevScore}%)`;
+    scoreTag.className = "score-tag weak";
+  } else if (prevScore < 100) {
+    scoreTag.textContent = `前回: ${prevScore}%`;
+    scoreTag.className = "score-tag";
+  } else {
+    scoreTag.textContent = `✨ 100%`;
+    scoreTag.className = "score-tag perfect";
+  }
+
+  updateVisibilityUI();
+  
+  document.getElementById("recText").textContent = "（相手の言葉に短文で返してみてください）";
+  document.getElementById("statusMsg").textContent = "";
+  
+  renderControls(false);
+  updateStatsUI();
+}
+
+function renderControls(cleared) {
+  const controls = document.getElementById("controls");
+  if (!cleared) {
+    controls.innerHTML = `
+      <button class="action-btn btn-listen" onclick="speakPrompt()">🔊 相手の声を聞く</button>
+      <button class="action-btn btn-speak" id="speakBtn" onclick="startListening()">🎤 返答する</button>
+    `;
+  } else {
+    const isLast = currentIndex === 2;
+    controls.innerHTML = `
+      <button class="action-btn btn-listen" onclick="speakAnswer()">🔊 お手本を聞く</button>
+      <button class="action-btn btn-next" onclick="nextQuestion()">
+        ${isLast ? "🎉 今日の3問完了！" : "次へ進む →"}
+      </button>
+    `;
+  }
+}
+
+function speakPrompt() {
+  window.speechSynthesis.cancel();
+  const item = sessionQueue[currentIndex];
+  const uttr = new SpeechSynthesisUtterance(item.prompt);
+  uttr.lang = "en-US";
+  uttr.rate = speechRate;
+  window.speechSynthesis.speak(uttr);
+}
+
+function speakAnswer() {
+  window.speechSynthesis.cancel();
+  const item = sessionQueue[currentIndex];
+  const uttr = new SpeechSynthesisUtterance(item.en);
+  uttr.lang = "en-US";
+  uttr.rate = speechRate;
+  window.speechSynthesis.speak(uttr);
+}
+
+function startListening() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("このブラウザは音声認識に対応していません。Chromeを使用してください。");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  const speakBtn = document.getElementById("speakBtn");
+  const recText = document.getElementById("recText");
+  const statusMsg = document.getElementById("statusMsg");
+
+  speakBtn.classList.add("listening");
+  speakBtn.textContent = "👂 聞き取り中...";
+  statusMsg.textContent = "";
+
+  recognition.onresult = (event) => {
+    let transcript = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    recText.textContent = transcript;
+
+    if (event.results[0].isFinal) {
+      evaluateSpeech(transcript);
+    }
+  };
+
+  recognition.onerror = () => {
+    speakBtn.classList.remove("listening");
+    speakBtn.textContent = "🎤 返答する";
+    statusMsg.style.color = "var(--warn)";
+    statusMsg.textContent = "うまく聞き取れませんでした。もう一度どうぞ！";
+  };
+
+  recognition.onend = () => {
+    if (!isClearedCurrent && document.getElementById("speakBtn")) {
+      const btn = document.getElementById("speakBtn");
+      btn.classList.remove("listening");
+      btn.textContent = "🎤 返答する";
+    }
+  };
+
+  recognition.start();
+}
+
+function evaluateSpeech(transcript) {
+  const item = sessionQueue[currentIndex];
+  const isStrict = state.mastered.includes(item.id);
+  const statusMsg = document.getElementById("statusMsg");
+
+  let pct = 0;
+  let threshold = 75;
+
+  if (isStrict) {
+    // 厳しめ判定（全文の単語＆語順の一致率 85%以上）
+    pct = calcStrictAccuracy(item.en, transcript);
+    threshold = 85;
+  } else {
+    // 甘め判定（重要キーワードの 75%以上）
+    const clean = normalizeText(transcript);
+    const words = clean.split(/\s+/);
+    let matched = 0;
+    item.kw.forEach(k => {
+      if (words.includes(k.toLowerCase()) || clean.includes(k.toLowerCase())) {
+        matched++;
+      }
+    });
+    pct = Math.round((matched / item.kw.length) * 100);
+    threshold = 75;
+  }
+
+  state.scores[item.id] = pct;
+
+  if (pct >= threshold) {
+    isClearedCurrent = true;
+    isEnHidden = false;
+    isSitHidden = false;
+    updateVisibilityUI();
+
+    document.getElementById("card").classList.add("cleared");
+    statusMsg.style.color = "var(--success)";
+    if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+
+    if (!isStrict) {
+      // 初回クリア -> 次回から「厳しめ判定」へ昇格
+      state.mastered.push(item.id);
+      // 昇格直後は次回優先復習されるようスコアを70点として記録
+      state.scores[item.id] = 70;
+      statusMsg.textContent = `✅ Clear!（一致度 ${pct}%）次回から「🔥厳しめ」に昇格！`;
+    } else {
+      statusMsg.textContent = `🎉 厳格モード Clear!（全文一致度 ${pct}%）`;
+    }
+
+    saveState();
+    updateStatsUI();
+    renderControls(true);
+  } else {
+    saveState();
+    updateStatsUI();
+    statusMsg.style.color = "var(--warn)";
+    statusMsg.textContent = `惜しい！（一致度 ${pct}% / 合格 ${threshold}%）もう一度！`;
+  }
+}
+
+function nextQuestion() {
+  if (currentIndex < 2) {
+    currentIndex++;
+    renderCard();
+    speakPrompt();
+  } else {
+    completeDailyGoal();
+  }
+}
+
+function completeDailyGoal() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.lastDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    state.streak = (state.lastDate === yesterday) ? state.streak + 1 : 1;
+    state.lastDate = today;
+    saveState();
+  }
+  updateStatsUI();
+  document.getElementById("dots").children[2].className = "dot done";
+  
+  const card = document.getElementById("card");
+  card.innerHTML = `
+    <div style="text-align:center; padding: 30px 10px;">
+      <div style="font-size: 48px;">🎉</div>
+      <h2>今日の課題クリア！</h2>
+      <p style="color:var(--muted); line-height:1.6;">
+        連続記録: <strong>${state.streak}日</strong><br>
+        厳格モード昇格済: <strong>${state.mastered.length} / 50</strong>
+      </p>
+      <button class="action-btn btn-next" style="width:100%; margin-top:20px;" onclick="initSession(); speakPrompt();">
+        おかわり（苦手優先で次の3問）
+      </button>
+    </div>
+  `;
+}
+
+function saveState() {
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+}
+
+document.getElementById("situationBox").onclick = () => {
+  isSitHidden = !isSitHidden;
+  updateVisibilityUI();
+};
+
+document.getElementById("enBox").onclick = (e) => {
+  if (e.target.id === "playAnswerBtn") return;
+  isEnHidden = !isEnHidden;
+  updateVisibilityUI();
+};
+
+document.getElementById("playAnswerBtn").onclick = (e) => {
+  e.stopPropagation();
+  speakAnswer();
+};
+
+document.getElementById("speedBtn").onclick = (e) => {
+  speechRate = speechRate === 1.0 ? 0.8 : 1.0;
+  e.target.textContent = `速度: ${speechRate.toFixed(1)}x`;
+};
+
+// 厳しめ判定を甘め（初期状態）にリセットするボタン
+document.getElementById("resetStrictBtn").onclick = () => {
+  if (confirm("全フレーズの厳しさレベルとスコアをリセットして「🌱 甘め」に戻しますか？（連続日数は維持されます）")) {
+    state.mastered = [];
+    state.scores = {};
+    saveState();
+    initSession();
+  }
+};
+
+document.getElementById("skipBtn").onclick = () => {
+  const currentId = sessionQueue[currentIndex].id;
+  if (state.scores[currentId] === undefined) {
+    state.scores[currentId] = 30;
+    saveState();
+  }
+  const currentIds = sessionQueue.map(q => q.id);
+  const replacement = pickWeightedPhrases(1, currentIds);
+  if (replacement.length > 0) {
+    sessionQueue[currentIndex] = replacement[0];
+    renderCard();
+    speakPrompt();
+  }
+};
+
+initSession();
+</script>
+</body>
+</html>
